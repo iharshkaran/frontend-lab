@@ -162,11 +162,14 @@ export async function editAndStreamResponse(req, res) {
         // 6. Delete subsequent AI messages created after this message
         await Message.deleteMany({
             chat: chatId,
-            createdAt: { $gt: targetMessage.createdAt },
+            $or: [
+                { createdAt: { $gt: targetMessage.createdAt } },
+                { createdAt: targetMessage.createdAt, _id: { $gt: targetMessage._id } },
+            ],
         });
 
         // 7. Memory Pipeline
-        const { vectors, memory } = await getRelevantMemory(userId, trimmedContent);
+        const { vectors, memory } = await getRelevantMemory(trimmedContent, userId);
         await saveMessageMemory({
             vectors,
             messageId: targetMessage._id,

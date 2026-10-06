@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import GoogleBtn from './GoogleBtn';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 interface RegisterFormProps {
   onSuccess: (email: string) => void;
@@ -36,8 +37,8 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, onSwitchM
       }
 
       onSuccess(email);
-    } catch (err: any) {
-      onError(err.response?.data?.message || err.message || 'Registration failed');
+    } catch (err: unknown) {
+      onError(getApiErrorMessage(err, 'Registration failed'));
     } finally {
       setLoading(false);
     }

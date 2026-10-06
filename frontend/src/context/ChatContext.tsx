@@ -3,6 +3,7 @@ import { type Chat, type Message, type ChatContextType } from '../types/chat.typ
 import { chatService } from '../services/chat.service';
 import { useChatSockets } from '../hooks/useChatSockets';
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const ChatContext = createContext<ChatContextType | undefined>(undefined);
 
 export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -43,11 +44,10 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   // 3. Lazy New Chat (Local Action)
-  const startNewChat = () => {
-    if (activeChatId === null && messages.length === 0) return;
+  const startNewChat = useCallback(() => {
     setActiveChatId(null);
     setMessages([]);
-  };
+  }, []);
 
   // 4. Delete Chat
   const deleteChat = async (chatId: string): Promise<boolean> => {
@@ -56,7 +56,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       setChats((prev) => prev.filter((c) => c._id !== chatId));
       if (activeChatId === chatId) startNewChat();
       return true;
-    } catch (err) {
+    } catch {
       return false;
     }
   };
@@ -65,12 +65,12 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const editMessage = async (messageId: string, newContent: string): Promise<boolean> => {
     if (!activeChatId) return false;
     try {
-      await chatService.editMessageApi(activeChatId, messageId, newContent);
+      await chatService.editMessageApi(messageId, newContent);
       setMessages((prev) =>
         prev.map((m) => (m._id === messageId || m.id === messageId ? { ...m, content: newContent } : m))
       );
       return true;
-    } catch (err) {
+    } catch {
       return false;
     }
   };
@@ -91,12 +91,14 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // Active Chat Trigger
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (activeChatId) fetchMessages(activeChatId);
     else setMessages([]);
   }, [activeChatId, fetchMessages]);
 
   // Initial Load
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchChats();
   }, [fetchChats]);
 

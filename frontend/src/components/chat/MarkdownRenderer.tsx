@@ -14,23 +14,22 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) =
         <ReactMarkdown
             remarkPlugins={[remarkGfm]}
             components={{
-                code({ node, inline, className, children, ...props }: any) {
+                code({ className, children, ...props }) {
                     const match = /language-(\w+)/.exec(className || '');
                     const codeString = String(children).replace(/\n$/, '');
                     const language = match ? match[1] : '';
 
-                    return !inline && match ? (
+                    return match ? (
                         <div className="my-4 rounded-xl overflow-hidden border border-(--border) bg-[#1e1e1e] text-zinc-100 shadow-xs">
                             <div className="flex items-center justify-between px-4 py-2 bg-[#2d2d2d] text-xs text-zinc-400 font-mono border-b border-zinc-700">
                                 <span className="font-semibold text-white">{language}</span>
                                 <CopyButton text={codeString} />
                             </div>
                             <SyntaxHighlighter
-                                style={vscDarkPlus as any}
                                 language={language}
                                 PreTag="div"
                                 className="my-0! bg-transparent! p-4 text-sm font-mono overflow-x-auto leading-relaxed"
-                                {...props}
+                                style={vscDarkPlus as unknown as Record<string, React.CSSProperties>}
                             >
                                 {codeString}
                             </SyntaxHighlighter>

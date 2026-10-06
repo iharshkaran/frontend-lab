@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { authService } from '../../services/auth.service';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 interface ResetPasswordFormProps {
   onError: (msg: string) => void;
@@ -43,8 +44,8 @@ export const ResetPasswordForm: React.FC<ResetPasswordFormProps> = ({ onError, o
       setTimeout(() => {
         navigate('/login');
       }, 2000);
-    } catch (err: any) {
-      onError(err.response?.data?.message || err.message || 'Password reset failed');
+    } catch (err: unknown) {
+      onError(getApiErrorMessage(err, 'Password reset failed'));
     } finally {
       setLoading(false);
     }

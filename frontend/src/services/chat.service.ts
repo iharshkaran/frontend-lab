@@ -1,6 +1,14 @@
 import api from './api';
 import { type Chat, type Message } from '../types/chat.types';
 
+interface ApiMessage {
+    _id: string;
+    role: Message['role'];
+    content: string;
+    createdAt?: string;
+    editCount?: number;
+}
+
 export const chatService = {
     
     // Fetch all chats for the sidebar
@@ -14,7 +22,7 @@ export const chatService = {
         if (!chatId) return [];
         const res = await api.get(`/chats/${chatId}/messages`);
         
-        return (res.data?.messages || []).map((m: any) => ({
+        return (res.data?.messages || []).map((m: ApiMessage) => ({
             _id: m._id,
             id: m._id,
             role: m.role,
@@ -30,7 +38,7 @@ export const chatService = {
     },
 
     // Edit message
-    editMessageApi: async (chatId: string, messageId: string, content: string): Promise<void> => {
-        await api.put(`/chats/${chatId}/messages/${messageId}`, { content });
+    editMessageApi: async (messageId: string, content: string): Promise<void> => {
+        await api.post('/chats/edit-message', { messageId, newContent: content });
     },
 };

@@ -22,7 +22,7 @@ const MainSection = () => {
   const isLoadingRef = useRef(false);
   const navigate = useNavigate();
 
-  const { activeChatId, setActiveChatId, fetchChats, moveChatToTop } = useChat() as any;
+  const { activeChatId, setActiveChatId, fetchChats, moveChatToTop } = useChat();
   const justCreatedChatIdRef = useRef<string | null>(null); // 🟢 boolean ki jagah actual ID store karo
   const skipSmoothScrollRef = useRef(false);
 
@@ -71,8 +71,6 @@ const MainSection = () => {
     };
 
     const handleAiResponseChunk = (data: { chat: string; chunk: string }) => {
-      setLoadingState(false);
-
       if (data.chat && moveChatToTop) {
         moveChatToTop(data.chat);
       }
@@ -102,12 +100,22 @@ const MainSection = () => {
         if (queue.length === 0) {
           activeMsgId = '';
           clearInterval(checkCompletionInterval);
+          setLoadingState(false);
         }
       }, 50);
     };
 
     const handleAiError = (data: { message: string }) => {
       console.error('AI Error:', data.message);
+      queue = '';
+      if (checkCompletionInterval) clearInterval(checkCompletionInterval);
+      const failedMsgId = activeMsgId;
+      activeMsgId = '';
+      if (failedMsgId) {
+        setMessages((prev) => prev.filter((message) =>
+          message.id !== failedMsgId || message.content.length > 0
+        ));
+      }
       setLoadingState(false);
     };
 
@@ -156,6 +164,7 @@ const MainSection = () => {
   }, [setActiveChatId, fetchChats, moveChatToTop, navigate]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setInput('');
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
@@ -165,6 +174,7 @@ const MainSection = () => {
   // 2. Fetch Chat History — routeChatId (useParams) pe depend karta hai, koi race nahi
   useEffect(() => {
     if (!routeChatId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setMessages([]);
       setIsFetchingHistory(false);
       return;
@@ -177,12 +187,13 @@ const MainSection = () => {
       return;
     }
 
+    let isCurrentRequest = true;
     const loadChatMessages = async () => {
       setIsFetchingHistory(true);
       try {
         const res = await api.get(`/chats/${routeChatId}/messages`);
-        if (res.data?.messages) {
-          const loadedMessages = res.data.messages.map((m: any) => ({
+        if (isCurrentRequest && res.data?.messages) {
+          const loadedMessages = res.data.messages.map((m: { _id: string; role: Message['role']; content: string; editCount?: number }) => ({
             id: m._id,
             _id: m._id,
             role: m.role,
@@ -192,13 +203,16 @@ const MainSection = () => {
           setMessages(loadedMessages);
         }
       } catch (err) {
-        console.error('Error loading chat messages:', err);
+        if (isCurrentRequest) console.error('Error loading chat messages:', err);
       } finally {
-        setIsFetchingHistory(false);
+        if (isCurrentRequest) setIsFetchingHistory(false);
       }
     };
 
     loadChatMessages();
+    return () => {
+      isCurrentRequest = false;
+    };
   }, [routeChatId]);
 
   // 3. Smart Auto Scroll

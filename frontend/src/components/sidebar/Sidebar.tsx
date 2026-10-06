@@ -49,7 +49,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen = false, onMobileClose }
         };
 
         loadChats();
-    }, []);
+    }, [fetchChats]);
 
     // Reset activeChatId + Navigate to '/'
     const handleNewChat = async () => {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 interface OtpFormProps {
   email: string;
@@ -19,6 +20,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({ email: initialEmail, onSwitchM
   const navigate = useNavigate();
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (initialEmail) setEmail(initialEmail);
   }, [initialEmail]);
 
@@ -81,8 +83,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({ email: initialEmail, onSwitchM
       }
 
       navigate('/');
-    } catch (err: any) {
-      onError(err.response?.data?.message || err.message || 'Verification failed');
+    } catch (err: unknown) {
+      onError(getApiErrorMessage(err, 'Verification failed'));
     } finally {
       setLoading(false);
     }
@@ -101,7 +103,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({ email: initialEmail, onSwitchM
       if (res && !res.success) {
         onError(res.message || 'Failed to resend OTP');
       }
-    } catch (err: any) {
+    } catch {
       onError('Failed to resend OTP. Please try again.');
     } finally {
       setResending(false);

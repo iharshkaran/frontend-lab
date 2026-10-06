@@ -305,7 +305,7 @@ export async function googleCallbackController(req, res) {
     );
 
     // Redirect to frontend auth-success page
-    return res.redirect(`${frontendUrl}/auth-success?token=${token}&user=${userPayload}`);
+    return res.redirect(`${frontendUrl}/auth-success#token=${encodeURIComponent(token)}&user=${userPayload}`);
   } catch (error) {
     console.error('Google Auth Controller Error:', error);
     return res.redirect(`${frontendUrl}/login?error=google_failed`);

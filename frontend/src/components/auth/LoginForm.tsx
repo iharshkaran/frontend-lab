@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import GoogleBtn from './GoogleBtn';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 interface LoginFormProps {
   onSwitchMode: (mode: 'register' | 'forgot') => void;
@@ -31,11 +32,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchMode, onError }) =
         return;
       }
       navigate('/');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Login Error:', err);
-      const errorMessage =
-        err.response?.data?.message || err.message || 'Login failed. Please try again.';
-      onError(errorMessage);
+      onError(getApiErrorMessage(err, 'Login failed. Please try again.'));
     } finally {
       setLoading(false);
     }

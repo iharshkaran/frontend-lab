@@ -31,8 +31,17 @@ export async function handleAiMessage(socket, messagePayload) {
             // ---- EDIT FLOW ----
             const existingMsg = await Message.findOne({ _id: messageId, chat: chatId, user: userId });
 
-            if (!existingMsg) {
+            if (!existingMsg || existingMsg.role !== "user") {
                 return socket.emit("ai-error", { message: "Message not found or access denied." });
+            }
+
+            const latestUserMessage = await Message.findOne({ chat: chatId, role: "user" })
+                .sort({ createdAt: -1, _id: -1 });
+            if (latestUserMessage?._id.toString() !== existingMsg._id.toString()) {
+                return socket.emit("ai-error", { message: "Only the latest user message can be edited." });
+            }
+            if ((existingMsg.editCount || 0) >= 3) {
+                return socket.emit("ai-error", { message: "Maximum edit limit reached for this message (3/3)." });
             }
 
             existingMsg.content = trimmedContent;
@@ -42,7 +51,10 @@ export async function handleAiMessage(socket, messagePayload) {
 
             await Message.deleteMany({
                 chat: chatId,
-                createdAt: { $gt: existingMsg.createdAt },
+                $or: [
+                    { createdAt: { $gt: existingMsg.createdAt } },
+                    { createdAt: existingMsg.createdAt, _id: { $gt: existingMsg._id } },
+                ],
             });
 
             socket.emit("message-updated", {

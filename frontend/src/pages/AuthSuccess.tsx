@@ -1,17 +1,25 @@
-import { useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from "../hooks/useAuth";
 import { connectSocket } from '../services/socket.service';
 
 export const AuthSuccess = () => {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { setUser } = useAuth();
+  const handledCallback = useRef(false);
 
 
   useEffect(() => {
-    const token = searchParams.get('token');
-    const userPayload = searchParams.get('user');
+    if (handledCallback.current) return;
+    handledCallback.current = true;
+
+    const callbackParams = new URLSearchParams(window.location.hash.slice(1));
+    const token = callbackParams.get('token');
+    const userPayload = callbackParams.get('user');
+
+    if (callbackParams.has('token') || callbackParams.has('user')) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
 
     if (token && userPayload) {
       try {
@@ -36,7 +44,7 @@ export const AuthSuccess = () => {
     } else {
       navigate('/login', { replace: true });
     }
-  }, [searchParams, navigate, setUser]);
+  }, [navigate, setUser]);
 
   return (
     <div className="min-h-screen w-full bg-zinc-950 text-white flex flex-col items-center justify-center gap-3">

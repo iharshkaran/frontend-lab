@@ -4,11 +4,12 @@ import { X, Mail, Sun, Moon, LogOut, Check, Edit3, Loader2 } from 'lucide-react'
 import { useAppContext } from '../../context/AppContext';
 import { useAuth } from '../../hooks/useAuth';
 import LogoutConfirmationModal from './LogoutConfirmationModal';
+import type { User, UpdateProfilePayload } from '../../types/auth.types';
 
 interface SettingsModalProps {
     isOpen: boolean;
     onClose: () => void;
-    user: any;
+    user: User | null;
 }
 
 const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, user }) => {
@@ -26,6 +27,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, user }) 
 
     useEffect(() => {
         if (user?.fullName) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setFirstName(user.fullName.firstName || '');
             setLastName(user.fullName.lastName || '');
         }
@@ -50,7 +52,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, user }) 
         const res = await updateProfile({
             firstName: firstName.trim(),
             lastName: lastName.trim(),
-        } as any);
+        } satisfies UpdateProfilePayload);
 
         setIsLoading(false);
 

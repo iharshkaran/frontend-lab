@@ -10,15 +10,12 @@ const ChatPage: React.FC = () => {
     const { chatId } = useParams<{ chatId: string }>();
     const navigate = useNavigate();
 
-    const { activeChatId, setActiveChatId, startNewChat } = useChat();
+    const { setActiveChatId, startNewChat } = useChat();
 
-    // Sync activeChatId with URL chatId
+    // Keep the selected chat in sync with the current URL.
     useEffect(() => {
         if (chatId) {
-            // 1. Agar URL me chatId hai, toh set karo
-            if (chatId !== activeChatId) {
-                setActiveChatId(chatId);
-            }
+            setActiveChatId(chatId);
         } else {
             // 2. Agar URL me chatId NAHI hai (Root Path "/"), toh current chat reset/clear karo
             setActiveChatId(null);
@@ -26,7 +23,7 @@ const ChatPage: React.FC = () => {
                 startNewChat();
             }
         }
-    }, [chatId]); // trigger only when chatId changes
+    }, [chatId, setActiveChatId, startNewChat]);
 
     // Close mobile sidebar on window resize (>= md breakpoint)
     useEffect(() => {

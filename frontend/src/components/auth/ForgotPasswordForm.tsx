@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { authService } from '../../services/auth.service';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 interface ForgotPasswordFormProps {
   onSwitchMode: (mode: 'login') => void;
@@ -31,8 +32,8 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
       }
 
       onInfo('Password reset link sent to your email.');
-    } catch (err: any) {
-      onError(err.response?.data?.message || err.message || 'Failed to request password reset');
+    } catch (err: unknown) {
+      onError(getApiErrorMessage(err, 'Failed to request password reset'));
     } finally {
       setLoading(false);
     }

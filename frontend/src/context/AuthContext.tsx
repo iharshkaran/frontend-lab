@@ -9,6 +9,7 @@ import type {
 } from '../types/auth.types';
 import { authService } from '../services/auth.service';
 import { connectSocket, disconnectSocket } from '../services/socket.service';
+import { getApiErrorMessage } from '../utils/apiError';
 
 interface AuthContextType {
   user: User | null;
@@ -24,6 +25,7 @@ interface AuthContextType {
   setUser: React.Dispatch<React.SetStateAction<User | null>>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -67,10 +69,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       }
       return res;
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
-        message: err.response?.data?.message || 'Login failed',
+        message: getApiErrorMessage(err, 'Login failed'),
       };
     }
   };
@@ -79,10 +81,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const register = async (data: RegisterPayload) => {
     try {
       return await authService.register(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
-        message: err.response?.data?.message || 'Registration failed',
+        message: getApiErrorMessage(err, 'Registration failed'),
       };
     }
   };
@@ -101,10 +103,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
       }
       return res;
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
-        message: err.response?.data?.message || 'Verification failed',
+        message: getApiErrorMessage(err, 'Verification failed'),
       };
     }
   };
@@ -113,10 +115,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const resendOtp = async (email: string) => {
     try {
       return await authService.resendOtp(email);
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
-        message: err.response?.data?.message || 'Resending OTP failed',
+        message: getApiErrorMessage(err, 'Resending OTP failed'),
       };
     }
   };
@@ -129,10 +131,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         setUser(res.user);
       }
       return res;
-    } catch (err: any) {
+    } catch (err: unknown) {
       return {
         success: false,
-        message: err.response?.data?.message || 'Profile update failed',
+        message: getApiErrorMessage(err, 'Profile update failed'),
       };
     }
   };
@@ -151,6 +153,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     checkAuth();
   }, [checkAuth]);
 

@@ -52,7 +52,7 @@ export async function deleteMemory(chatId) {
     try{
         await hyperAI_index.deleteMany({
             filter: {
-                chat: {$eq:chatId}
+                chat: {$eq: chatId.toString()}
             }
         })
         console.log(`Vector memories deleted for chatId: ${chatId}`);
